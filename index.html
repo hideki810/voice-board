@@ -14,10 +14,10 @@
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 手元で気軽に鳴らす、楽しい自分用サンプラー
-   IDEA: 音楽制作のサンプラー（パッドを叩くと声が鳴る）
-   PICTURE: 色とりどりの大きなパッドが並ぶボード
+   IDEA: 音楽制作のサンプラー（パッドを叩くと声が鳴る）、索引付きのフレーズ帳
+   PICTURE: シーンごとに色分けされた大きなパッドが並ぶボード
    COLOUR/TYPE: 深い藍の地、パッドは珊瑚・黄・ミント・空色 / M PLUS Rounded 1c
-   LAYOUT: 上に入力欄、下にパッド、設定は折りたたみ */
+   LAYOUT: 上に登録欄、下に索引と絞り込み、その下にパッド */
 :root{color-scheme:light dark;--bg:light-dark(#eef0f7,#141a2e);--panel:light-dark(#ffffff,#1e2640);--ink:light-dark(#141a2e,#eef0f7);--sub:light-dark(#5a6280,#9aa3c4);--line:light-dark(#d6d9e6,#2e3858);--accent:#ff6b5b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -29,6 +29,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-weight:700}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-size:13px;color:var(--sub);font-weight:700}
+label input,label select{display:block;width:100%;margin-top:4px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -40,11 +44,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <style>
 details.card{margin-bottom:16px}
 summary{cursor:pointer;font-weight:800;min-height:28px}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-label{display:block;font-size:13px;color:var(--sub);font-weight:700}
-label input,label select{display:block;width:100%;margin-top:4px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
 .hint{font-size:13px;color:var(--sub);margin:12px 0 0}
-@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <details class="card" id="setBox">
 <summary>設定（APIキー・声）</summary>
@@ -55,28 +55,36 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 <option value="s2.1-pro-free">S2.1 Pro Free（無料）</option>
 <option value="s3-pro-free">S3 Pro Free（無料）</option>
 <option value="drama-3">Fish Audio Drama 3（API残高が必要）</option>
-<option value="s3-pro">S3 Pro</option>
-<option value="s2.1-pro">S2.1 Pro</option>
-<option value="s1">S1</option>
+<option value="s3-pro">S3 Pro（API残高が必要）</option>
+<option value="s2.1-pro">S2.1 Pro（API残高が必要）</option>
 </select></label>
 <label>話す速さ <span id="spdV">1.1</span>倍<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1.1" style="padding:0"></label>
 </div>
-<p class="hint">APIキーは fish.audio の「API Keys」ページで作れます。声のIDは「ドラム」を入れてあります。別の声にするときは、声を選んだときのURLの <b>modelId=</b> の後ろの英数字に変えてください。設定はこの端末のブラウザにだけ保存されます（スマホとパソコンでは別々に入力します）。</p>
+<p class="hint">APIキーは fish.audio の「API Keys」ページで作れます。声のIDは「ドラム」を入れてあります。設定はこの端末のブラウザにだけ保存されます（スマホとパソコンでは別々に入力します）。</p>
 </details>
 
 <style>
-.say textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:17px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.say textarea{width:100%;min-height:96px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.grid3 label:first-child{grid-column:1/-1}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .go{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px;padding:0 22px}
-.go:disabled{opacity:.55;cursor:wait}
+.go:disabled,button:disabled{opacity:.55;cursor:wait}
 .count{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
 .msg{margin:10px 0 0;font-size:14px;min-height:1.4em}
 .msg.err{color:#e0453a}
 </style>
 <section class="card say">
-<textarea id="txt" maxlength="500" placeholder="読み上げたい文章を入力（Ctrl+Enterで生成）">もしもし！あなたのおかげで、ついにこの謎が解けたよ。</textarea>
+<textarea id="txt" maxlength="500" placeholder="読み上げたい文章を入力（Ctrl+Enterで登録して生成）"></textarea>
+<div class="grid3">
+<label>よみ（索引用・ひらがな）<input id="yomi" autocomplete="off" placeholder="例：おつかれさまです"></label>
+<label>パターン<input id="pat" list="patList" autocomplete="off" placeholder="例：あいさつ"></label>
+<label>使うシーン<input id="scn" list="scnList" autocomplete="off" placeholder="例：ビジネス"></label>
+</div>
+<datalist id="patList"></datalist><datalist id="scnList"></datalist>
 <div class="row">
-<button class="go" id="go">生成して再生</button>
+<button class="go" id="go">登録して生成</button>
+<button id="saveOnly">登録だけ</button>
 <button id="stop">停止</button>
 <span class="count" id="cnt">0 / 500</span>
 </div>
@@ -84,116 +92,228 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 </section>
 
 <style>
-.bh{display:flex;align-items:center;gap:10px;margin:28px 0 12px}
+.bh{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:28px 0 12px}
 .bh h2{font-size:22px;margin:0}
-.bh input{margin-left:auto;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px;width:200px}
-.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-.pad{position:relative;border-radius:18px;padding:14px;min-height:140px;display:flex;flex-direction:column;color:#141a2e;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.bh .sp{flex:1}
+.bh input,.bh select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px}
+.bh input{width:200px}
+.idx{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;font-size:14px;flex:none}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.dim{opacity:.4}
+.flab{font-size:12px;color:var(--sub);font-weight:700;margin:10px 0 0}
+@media(max-width:600px){.bh input{width:100%}}
+</style>
+<div class="bh"><h2>パッド <span id="num" style="font-size:14px;color:var(--sub)"></span></h2><span class="sp"></span>
+<input id="q" type="search" placeholder="文章を検索">
+<select id="sort" aria-label="並び順"><option value="new">新しい順</option><option value="kana">あいうえお順</option></select></div>
+<div class="card" style="padding:12px 14px">
+<p class="flab" style="margin-top:0">索引</p><div class="idx" id="idx"></div>
+<p class="flab">パターン</p><div class="chips" id="pats"></div>
+<p class="flab">使うシーン</p><div class="chips" id="scns"></div>
+<div class="row" style="margin-top:12px"><button id="batch">まだ音声がない文章をまとめて生成</button><button id="seed">定番フレーズを追加</button></div>
+</div>
+
+<style>
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+.pad{position:relative;border-radius:18px;padding:14px;min-height:150px;display:flex;flex-direction:column;color:#141a2e;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
 .pad.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18);outline:3px solid var(--ink)}
+.pad.raw{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.35) 0 8px,transparent 8px 16px)}
 .pad .hit{all:unset;cursor:pointer;flex:1;font-weight:800;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
 .pad .hit:focus-visible{outline:3px solid #141a2e;border-radius:8px}
-.pad .meta{font-size:12px;opacity:.75;margin-top:6px}
+.pad .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pad .tags span{font-size:12px;background:rgba(255,255,255,.6);border-radius:999px;padding:1px 8px}
+.pad .meta{font-size:12px;opacity:.75;margin-top:4px}
 .pad .tools{display:flex;gap:6px;margin-top:8px}
 .pad .tools button{min-height:36px;padding:0 10px;font-size:13px;background:rgba(255,255,255,.55);border:0;color:#141a2e}
-.empty{color:var(--sub);border:2px dashed var(--line);border-radius:18px;padding:32px;text-align:center}
-@media(max-width:600px){.bh{flex-wrap:wrap}.bh input{width:100%;margin-left:0}.pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.empty{color:var(--sub);border:2px dashed var(--line);border-radius:18px;padding:32px;text-align:center;grid-column:1/-1}
+@media(max-width:600px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}.pad .tools button{padding:0 7px}}
 </style>
-<div class="bh"><h2>パッド</h2><input id="q" type="search" placeholder="パッドを検索"></div>
 <div class="pads" id="pads"></div>
 </div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,14,28,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.open{display:flex}
+.ov .card{width:min(520px,100%);max-height:90vh;overflow:auto}
+.ov h3{margin:0 0 8px;font-size:20px}
+.ov textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);font-size:16px;margin-top:4px}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="edH"><div class="card">
+<h3 id="edH">パッドを編集</h3>
+<label>パッドの名前<input id="eLabel"></label>
+<label style="margin-top:10px">文章<textarea id="eText" maxlength="500"></textarea></label>
+<div class="grid2" style="margin-top:4px">
+<label>よみ<input id="eYomi"></label>
+<label>パターン<input id="ePat" list="patList"></label>
+<label>使うシーン<input id="eScn" list="scnList"></label>
+</div>
+<p class="hint" id="eNote"></p>
+<div class="row"><button class="go" id="eSave">保存</button><button id="eCancel">やめる</button></div>
+</div></div>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const COLORS=['#ff8a7a','#ffd45c','#7fe0b8','#8cc8ff','#c9a8ff','#ffb36b'];
+const COLORS=['#ff8a7a','#ffd45c','#7fe0b8','#8cc8ff','#c9a8ff','#ffb36b','#f7a8d0'];
+const ROWS=[['あ','あいうえおぁぃぅぇぉゔ'],['か','かきくけこがぎぐげご'],['さ','さしすせそざじずぜぞ'],['た','たちつてとだぢづでどっ'],['な','なにぬねの'],['は','はひふへほばびぶべぼぱぴぷぺぽ'],['ま','まみむめも'],['や','やゆよゃゅょ'],['ら','らりるれろ'],['わ','わをんゎ']];
+const PRESETS=[
+['はい。','はい','返事','共通'],['いいえ。','いいえ','返事','共通'],['わかりました。','わかりました','返事','共通'],
+['少々お待ちください。','しょうしょうおまちください','お願い','ビジネス'],['かしこまりました。','かしこまりました','返事','ビジネス'],
+['おはようございます。','おはようございます','あいさつ','共通'],['お疲れさまです。','おつかれさまです','あいさつ','ビジネス'],
+['よろしくお願いします。','よろしくおねがいします','あいさつ','ビジネス'],['ありがとうございます。','ありがとうございます','お礼','共通'],
+['助かりました。','たすかりました','お礼','共通'],['申し訳ありません。','もうしわけありません','お詫び','ビジネス'],
+['ごめんね。','ごめんね','お詫び','プライベート'],['大丈夫です。','だいじょうぶです','返事','共通'],
+['ちょっと待ってね。','ちょっとまってね','お願い','プライベート'],['今、向かっています。','いまむかっています','連絡','共通'],
+['到着しました。','とうちゃくしました','連絡','共通'],['それはいい考えですね。','それはいいかんがえですね','あいづち','共通'],
+['なるほど。','なるほど','あいづち','共通'],['お任せください。','おまかせください','返事','ビジネス'],
+['一緒に頑張ろうね！','いっしょにがんばろうね','応援','プライベート'],['大丈夫、きっとうまくいくよ。','だいじょうぶきっとうまくいくよ','応援','プライベート'],
+['お先に失礼します。','おさきにしつれいします','あいさつ','ビジネス'],['おやすみなさい。','おやすみなさい','あいさつ','プライベート'],
+['お食事の時間です。','おしょくじのじかんです','声かけ','介護'],['お風呂の準備ができました。','おふろのじゅんびができました','声かけ','介護'],
+['お薬の時間ですよ。','おくすりのじかんですよ','声かけ','介護'],['ゆっくりで大丈夫ですよ。','ゆっくりでだいじょうぶですよ','声かけ','介護'],
+['皆さん、こんにちは！','みなさんこんにちは','あいさつ','SNS動画'],['最後まで見てくれてありがとう！','さいごまでみてくれてありがとう','お礼','SNS動画'],
+['チャンネル登録よろしくね！','ちゃんねるとうろくよろしくね','お願い','SNS動画']];
 const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db=null,clips=[],audio=null,playing=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,clips=[],audio=null,playing=null,busy=false,editing=null;
+const F={row:'',pat:'',scn:''};
 
-// 設定の読み込みと保存
 for(const id of ['key','voice','model','speed']){const v=store.get('vb_'+id,null);if(v!==null)$(id).value=v;$(id).addEventListener('input',()=>{store.set('vb_'+id,$(id).value);if(id==='speed')$('spdV').textContent=$('speed').value})}
+if(!$('model').value)$('model').value='s2.1-pro-free';
 $('spdV').textContent=$('speed').value;
-if(!$('key').value||!$('voice').value)$('setBox').open=true;
-
+if(!$('key').value)$('setBox').open=true;
 const cnt=()=>$('cnt').textContent=$('txt').value.length+' / 500';
 $('txt').addEventListener('input',cnt);cnt();
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
 
-// IndexedDB（作った音声を保存）
 function openDB(){return new Promise(res=>{try{const r=indexedDB.open('voiceboard',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
 function tx(mode,fn){return new Promise(res=>{if(!db)return res(null);try{const t=db.transaction('clips',mode);const r=fn(t.objectStore('clips'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
+const put=c=>tx('readwrite',s=>s.put(c));
 
+const hira=s=>String(s||'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const keyOf=c=>hira(c.yomi||c.text).trim();
+function rowOf(c){const ch=keyOf(c).charAt(0);for(const[r,set]of ROWS)if(set.includes(ch))return r;return '他'}
+const stamp=d=>`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`;
+const labelOf=t=>t.slice(0,24)+(t.length>24?'…':'');
+function scnColor(s){const all=[...new Set(clips.map(c=>c.scene||''))].sort();return COLORS[Math.max(0,all.indexOf(s||''))%COLORS.length]}
+function norm(c){c.yomi=c.yomi||'';c.pattern=c.pattern||'';c.scene=c.scene||'';c.blob=c.blob||null;c.label=c.label||labelOf(c.text||'');return c}
+
+function chipRow(el,key,vals){
+  el.innerHTML=['<button class="chip'+(F[key]===''?' on':'')+'" data-k="'+key+'" data-v="">すべて</button>'].concat(vals.map(v=>`<button class="chip${F[key]===v?' on':''}" data-k="${key}" data-v="${esc(v)}">${esc(v)}</button>`)).join('');
+}
+function renderFilters(){
+  const used=new Set(clips.map(rowOf));
+  $('idx').innerHTML=['<button class="chip'+(F.row===''?' on':'')+'" data-k="row" data-v="">全部</button>'].concat(ROWS.map(r=>r[0]).concat('他').map(r=>`<button class="chip${F.row===r?' on':''}${used.has(r)?'':' dim'}" data-k="row" data-v="${r}">${r}</button>`)).join('');
+  const pats=[...new Set(clips.map(c=>c.pattern).filter(Boolean))].sort(),scns=[...new Set(clips.map(c=>c.scene).filter(Boolean))].sort();
+  chipRow($('pats'),'pat',pats);chipRow($('scns'),'scn',scns);
+  $('patList').innerHTML=pats.map(v=>`<option value="${esc(v)}">`).join('');
+  $('scnList').innerHTML=scns.map(v=>`<option value="${esc(v)}">`).join('');
+  const raw=clips.filter(c=>!c.blob).length;$('batch').textContent=raw?`まだ音声がない文章をまとめて生成（${raw}件）`:'すべて生成済み';$('batch').disabled=!raw||busy;
+}
 function render(){
+  renderFilters();
   const q=$('q').value.trim();
-  const list=clips.filter(c=>!q||c.label.includes(q)||c.text.includes(q));
-  if(!clips.length){$('pads').innerHTML='<div class="empty" style="grid-column:1/-1">まだパッドはありません。上で文章を入れて「生成して再生」を押すと、ここに並びます。</div>';return}
-  if(!list.length){$('pads').innerHTML='<div class="empty" style="grid-column:1/-1">見つかりませんでした。</div>';return}
-  $('pads').innerHTML=list.map((c,i)=>`<div class="pad${playing===c.id?' on':''}" style="background:${COLORS[clips.indexOf(c)%COLORS.length]}" data-id="${esc(c.id)}">
+  let list=clips.filter(c=>(!q||c.label.includes(q)||c.text.includes(q)||c.yomi.includes(hira(q)))&&(!F.row||rowOf(c)===F.row)&&(!F.pat||c.pattern===F.pat)&&(!F.scn||c.scene===F.scn));
+  if($('sort').value==='kana'||F.row)list=list.slice().sort((a,b)=>keyOf(a).localeCompare(keyOf(b),'ja'));
+  $('num').textContent=list.length+' / '+clips.length+'件';
+  if(!clips.length){$('pads').innerHTML='<div class="empty">まだパッドはありません。上で文章を入れて「登録して生成」を押すか、「定番フレーズを追加」を押してください。</div>';return}
+  if(!list.length){$('pads').innerHTML='<div class="empty">条件に合う文章がありません。</div>';return}
+  $('pads').innerHTML=list.map(c=>`<div class="pad${playing===c.id?' on':''}${c.blob?'':' raw'}" style="background-color:${scnColor(c.scene)}" data-id="${esc(c.id)}">
 <button class="hit" data-a="play" title="${esc(c.text)}">${esc(c.label)}</button>
-<div class="meta">${esc(c.date)}・${esc(c.speed)}倍</div>
-<div class="tools"><button data-a="rename">名前</button><button data-a="dl">保存</button><button data-a="copy">文を戻す</button><button data-a="del">削除</button></div></div>`).join('');
+<div class="tags">${c.pattern?`<span>${esc(c.pattern)}</span>`:''}${c.scene?`<span>${esc(c.scene)}</span>`:''}</div>
+<div class="meta">${c.blob?esc(c.date)+'・'+esc(c.speed)+'倍':'まだ音声なし（タップで生成）'}</div>
+<div class="tools"><button data-a="edit">編集</button>${c.blob?'<button data-a="dl">保存</button><button data-a="regen">作り直す</button>':''}<button data-a="del">削除</button></div></div>`).join('');
 }
 
 function play(c){
-  stop();
-  const url=URL.createObjectURL(c.blob);
-  audio=new Audio(url);playing=c.id;render();
+  stop();const url=URL.createObjectURL(c.blob);audio=new Audio(url);playing=c.id;render();
   audio.onended=()=>{playing=null;URL.revokeObjectURL(url);render()};
   audio.play().catch(()=>{playing=null;render();say('再生できませんでした。もう一度押してください。',true)});
 }
 function stop(){if(audio){audio.pause();audio=null}if(playing){playing=null;render()}}
 
-async function generate(){
-  const text=$('txt').value.trim(),key=$('key').value.trim(),voice=$('voice').value.trim();
-  if(!text)return say('読み上げる文章を入れてください。',true);
-  if(!key||!voice){$('setBox').open=true;return say('先に設定でAPIキーと声のIDを入れてください。',true)}
-  $('go').disabled=true;say('音声を作っています…');
-  try{
-    const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'model':$('model').value},
-      body:JSON.stringify({text,reference_id:voice,format:'mp3',prosody:{speed:Number($('speed').value)}})});
-    if(!r.ok){
-      let m='';try{m=(await r.json()).message||''}catch(e){}
-      const why={401:'APIキーが正しくありません。',402:'API用の残高が足りません。設定のモデルを「無料」のものに変えるか、fish.audioでAPI残高を追加してください。',403:'このAPIキーでは使えない声かモデルです。'}[r.status]||'エラーが起きました（'+r.status+'）。';
-      throw new Error(why+(m?' '+m:''));
-    }
-    const blob=await r.blob();
-    const d=new Date();
-    const c={id:String(d.getTime()),text,label:text.slice(0,24)+(text.length>24?'…':''),speed:$('speed').value,
-      date:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,blob};
-    clips.unshift(c);await tx('readwrite',s=>s.put(c));
-    say(db?'できました。パッドに追加しました。':'できました（この環境では保存できないため、ページを閉じると消えます）。');
-    play(c);
-  }catch(e){
-    say(e.message==='Failed to fetch'?'Fish Audioにつながりませんでした。ネット接続を確認してください。':e.message,true);
-  }finally{$('go').disabled=false}
+async function tts(text){
+  const key=$('key').value.trim(),voice=$('voice').value.trim();
+  if(!key||!voice){$('setBox').open=true;throw new Error('先に設定でAPIキーと声のIDを入れてください。')}
+  let r;
+  try{r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'model':$('model').value},body:JSON.stringify({text,reference_id:voice,format:'mp3',prosody:{speed:Number($('speed').value)}})})}
+  catch(e){throw new Error('Fish Audioにつながりませんでした。ネット接続を確認してください。')}
+  if(!r.ok){
+    let m='';try{m=(await r.json()).message||''}catch(e){}
+    const why={401:'APIキーが正しくありません。',402:'API用の残高が足りません。設定のモデルを「無料」のものに変えてください。',403:'このAPIキーでは使えない声かモデルです。',429:'短い時間に使いすぎました。少し待ってから試してください。'}[r.status]||'エラーが起きました（'+r.status+'）。';
+    throw new Error(why+(m&&r.status!==402?' '+m:''));
+  }
+  return r.blob();
+}
+async function genClip(c){c.blob=await tts(c.text);c.speed=$('speed').value;c.model=$('model').value;c.date=stamp(new Date());await put(c)}
+
+function newClip(text,yomi,pat,scn,i){return norm({id:String(Date.now()+(i||0)),text,label:labelOf(text),yomi:hira(yomi),pattern:pat,scene:scn,speed:'',date:'',blob:null})}
+async function register(andGen){
+  const text=$('txt').value.trim();if(!text)return say('文章を入れてください。',true);
+  if(busy)return;
+  const c=newClip(text,$('yomi').value.trim(),$('pat').value.trim(),$('scn').value.trim());
+  clips.unshift(c);await put(c);
+  $('txt').value='';$('yomi').value='';cnt();
+  if(!andGen){say('登録しました（まだ音声なし）。');render();return}
+  busy=true;$('go').disabled=true;say('音声を作っています…');render();
+  try{await genClip(c);say('できました。');play(c)}catch(e){say(e.message+'（文章は登録済みです）',true);render()}
+  finally{busy=false;$('go').disabled=false;render()}
+}
+async function single(c){
+  if(busy)return;busy=true;say('音声を作っています…');render();
+  try{await genClip(c);say('できました。');play(c)}catch(e){say(e.message,true)}finally{busy=false;render()}
+}
+async function batch(){
+  if(busy)return;const todo=clips.filter(c=>!c.blob);if(!todo.length)return;
+  busy=true;render();let done=0;
+  try{for(const c of todo){say(`まとめて生成中… ${done+1} / ${todo.length}：${c.label}`);await genClip(c);done++;render()}say(`${done}件の音声を作りました。`)}
+  catch(e){say(`${done}件まで作りました。止まった理由：${e.message}`,true)}
+  finally{busy=false;render()}
+}
+async function seed(){
+  const have=new Set(clips.map(c=>c.text));let n=0;
+  for(const[i,p]of PRESETS.entries()){if(have.has(p[0]))continue;const c=newClip(p[0],p[1],p[2],p[3],i);clips.push(c);await put(c);n++}
+  store.set('vb_seeded','1');say(n?`定番フレーズを${n}件追加しました。「まとめて生成」で音声を作れます。`:'定番フレーズはすべて登録済みです。');render();
 }
 
-$('go').addEventListener('click',generate);
+function openEdit(c){editing=c;$('eLabel').value=c.label;$('eText').value=c.text;$('eYomi').value=c.yomi;$('ePat').value=c.pattern;$('eScn').value=c.scene;$('eNote').textContent=c.blob?'文章を変えると、今の音声は消えて「まだ音声なし」に戻ります。':'';$('ov').classList.add('open');$('eLabel').focus()}
+function closeEdit(){$('ov').classList.remove('open');editing=null}
+$('eCancel').addEventListener('click',closeEdit);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeEdit()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeEdit()});
+$('eSave').addEventListener('click',async()=>{
+  const c=editing;if(!c)return;const t=$('eText').value.trim();
+  if(t&&t!==c.text){c.text=t;c.blob=null;c.date='';c.speed=''}
+  c.label=$('eLabel').value.trim()||labelOf(c.text);c.yomi=hira($('eYomi').value.trim());c.pattern=$('ePat').value.trim();c.scene=$('eScn').value.trim();
+  await put(c);closeEdit();render();
+});
+
+$('go').addEventListener('click',()=>register(true));
+$('saveOnly').addEventListener('click',()=>register(false));
 $('stop').addEventListener('click',stop);
-$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();generate()}});
+$('batch').addEventListener('click',batch);
+$('seed').addEventListener('click',seed);
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();register(true)}});
 $('q').addEventListener('input',render);
+$('sort').addEventListener('change',render);
+for(const id of ['idx','pats','scns'])$(id).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;F[b.dataset.k]=F[b.dataset.k]===b.dataset.v?'':b.dataset.v;render()});
 $('pads').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-a]');if(!b)return;
   const c=clips.find(x=>x.id===b.closest('.pad').dataset.id);if(!c)return;
   const a=b.dataset.a;
-  if(a==='play'){playing===c.id?stop():play(c)}
-  if(a==='copy'){$('txt').value=c.text;cnt();$('txt').focus();window.scrollTo({top:0,behavior:'smooth'})}
+  if(a==='play'){if(!c.blob)return single(c);playing===c.id?stop():play(c)}
+  if(a==='regen'){c.blob=null;single(c)}
+  if(a==='edit')openEdit(c);
   if(a==='dl'){const u=URL.createObjectURL(c.blob);const l=document.createElement('a');l.href=u;l.download=(c.label.replace(/[\\/:*?"<>|…]/g,'')||'voice')+'.mp3';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-  if(a==='rename'){
-    const pad=b.closest('.pad'),hit=pad.querySelector('.hit');
-    const inp=document.createElement('input');inp.value=c.label;inp.style.cssText='width:100%;min-height:40px;font:inherit;font-weight:800;border-radius:8px;border:0;padding:0 8px;color:#141a2e';
-    hit.replaceWith(inp);inp.focus();inp.select();
-    const done=async()=>{c.label=inp.value.trim()||c.label;await tx('readwrite',s=>s.put(c));render()};
-    inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')inp.blur();if(ev.key==='Escape'){inp.value=c.label;inp.blur()}});
-    inp.addEventListener('blur',done,{once:true});
-  }
   if(a==='del'){
     if(b.dataset.sure){clips=clips.filter(x=>x!==c);if(playing===c.id)stop();await tx('readwrite',s=>s.delete(c.id));render()}
     else{b.dataset.sure='1';b.textContent='本当に？';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='削除'}},2500)}
   }
 });
 
-openDB().then(async d=>{db=d;const all=await tx('readonly',s=>s.getAll());clips=(all||[]).sort((a,b)=>b.id-a.id);render()});
+openDB().then(async d=>{db=d;const all=await tx('readonly',s=>s.getAll());clips=(all||[]).map(norm).sort((a,b)=>b.id-a.id);
+  if(store.get('vb_seeded',null)===null)await seed();else render()});
 render();
 }
 </script>
