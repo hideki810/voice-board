@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ボイスボード</title>
+<meta name="theme-color" content="#141a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ボイスボード">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 手元で気軽に鳴らす、楽しい自分用サンプラー
+   IDEA: 音楽制作のサンプラー（パッドを叩くと声が鳴る）
+   PICTURE: 色とりどりの大きなパッドが並ぶボード
+   COLOUR/TYPE: 深い藍の地、パッドは珊瑚・黄・ミント・空色 / M PLUS Rounded 1c
+   LAYOUT: 上に入力欄、下にパッド、設定は折りたたみ */
+:root{color-scheme:light dark;--bg:light-dark(#eef0f7,#141a2e);--panel:light-dark(#ffffff,#1e2640);--ink:light-dark(#141a2e,#eef0f7);--sub:light-dark(#5a6280,#9aa3c4);--line:light-dark(#d6d9e6,#2e3858);--accent:#ff6b5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS Rounded 1c",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+h1{font-size:34px;line-height:1.05;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 20px;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ボイスボード</h1>
+<p class="sub">Fish Audioの声で文章を読み上げ。作った声はパッドに残るので、2回目からは無料で何度でも鳴らせます。</p>
+
+<style>
+details.card{margin-bottom:16px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+label{display:block;font-size:13px;color:var(--sub);font-weight:700}
+label input,label select{display:block;width:100%;margin-top:4px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.hint{font-size:13px;color:var(--sub);margin:12px 0 0}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<details class="card" id="setBox">
+<summary>設定（APIキー・声）</summary>
+<div class="grid2">
+<label>Fish Audio APIキー（ご自身で貼り付け）<input id="key" type="password" autocomplete="off" placeholder="APIキーを貼り付け"></label>
+<label>声のID（reference_id）<input id="voice" autocomplete="off" value="905df624134044578203dd15625a7c04" placeholder="声のモデルID"></label>
+<label>モデル<select id="model">
+<option value="s2.1-pro-free">S2.1 Pro Free（無料）</option>
+<option value="s3-pro-free">S3 Pro Free（無料）</option>
+<option value="drama-3">Fish Audio Drama 3（API残高が必要）</option>
+<option value="s3-pro">S3 Pro</option>
+<option value="s2.1-pro">S2.1 Pro</option>
+<option value="s1">S1</option>
+</select></label>
+<label>話す速さ <span id="spdV">1.1</span>倍<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1.1" style="padding:0"></label>
+</div>
+<p class="hint">APIキーは fish.audio の「API Keys」ページで作れます。声のIDは「ドラム」を入れてあります。別の声にするときは、声を選んだときのURLの <b>modelId=</b> の後ろの英数字に変えてください。設定はこの端末のブラウザにだけ保存されます（スマホとパソコンでは別々に入力します）。</p>
+</details>
+
+<style>
+.say textarea{width:100%;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.go{background:var(--accent);border-color:var(--accent);color:#fff;font-size:17px;padding:0 22px}
+.go:disabled{opacity:.55;cursor:wait}
+.count{margin-left:auto;color:var(--sub);font-size:13px;white-space:nowrap}
+.msg{margin:10px 0 0;font-size:14px;min-height:1.4em}
+.msg.err{color:#e0453a}
+</style>
+<section class="card say">
+<textarea id="txt" maxlength="500" placeholder="読み上げたい文章を入力（Ctrl+Enterで生成）">もしもし！あなたのおかげで、ついにこの謎が解けたよ。</textarea>
+<div class="row">
+<button class="go" id="go">生成して再生</button>
+<button id="stop">停止</button>
+<span class="count" id="cnt">0 / 500</span>
+</div>
+<p class="msg" id="msg"></p>
+</section>
+
+<style>
+.bh{display:flex;align-items:center;gap:10px;margin:28px 0 12px}
+.bh h2{font-size:22px;margin:0}
+.bh input{margin-left:auto;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--panel);font-size:16px;width:200px}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.pad{position:relative;border-radius:18px;padding:14px;min-height:140px;display:flex;flex-direction:column;color:#141a2e;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.pad.on{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18);outline:3px solid var(--ink)}
+.pad .hit{all:unset;cursor:pointer;flex:1;font-weight:800;font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.pad .hit:focus-visible{outline:3px solid #141a2e;border-radius:8px}
+.pad .meta{font-size:12px;opacity:.75;margin-top:6px}
+.pad .tools{display:flex;gap:6px;margin-top:8px}
+.pad .tools button{min-height:36px;padding:0 10px;font-size:13px;background:rgba(255,255,255,.55);border:0;color:#141a2e}
+.empty{color:var(--sub);border:2px dashed var(--line);border-radius:18px;padding:32px;text-align:center}
+@media(max-width:600px){.bh{flex-wrap:wrap}.bh input{width:100%;margin-left:0}.pads{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="bh"><h2>パッド</h2><input id="q" type="search" placeholder="パッドを検索"></div>
+<div class="pads" id="pads"></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const COLORS=['#ff8a7a','#ffd45c','#7fe0b8','#8cc8ff','#c9a8ff','#ffb36b'];
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,clips=[],audio=null,playing=null;
+
+// 設定の読み込みと保存
+for(const id of ['key','voice','model','speed']){const v=store.get('vb_'+id,null);if(v!==null)$(id).value=v;$(id).addEventListener('input',()=>{store.set('vb_'+id,$(id).value);if(id==='speed')$('spdV').textContent=$('speed').value})}
+$('spdV').textContent=$('speed').value;
+if(!$('key').value||!$('voice').value)$('setBox').open=true;
+
+const cnt=()=>$('cnt').textContent=$('txt').value.length+' / 500';
+$('txt').addEventListener('input',cnt);cnt();
+const say=(t,err)=>{$('msg').textContent=t;$('msg').className='msg'+(err?' err':'')};
+
+// IndexedDB（作った音声を保存）
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('voiceboard',1);r.onupgradeneeded=()=>r.result.createObjectStore('clips',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}})}
+function tx(mode,fn){return new Promise(res=>{if(!db)return res(null);try{const t=db.transaction('clips',mode);const r=fn(t.objectStore('clips'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch(e){res(null)}})}
+
+function render(){
+  const q=$('q').value.trim();
+  const list=clips.filter(c=>!q||c.label.includes(q)||c.text.includes(q));
+  if(!clips.length){$('pads').innerHTML='<div class="empty" style="grid-column:1/-1">まだパッドはありません。上で文章を入れて「生成して再生」を押すと、ここに並びます。</div>';return}
+  if(!list.length){$('pads').innerHTML='<div class="empty" style="grid-column:1/-1">見つかりませんでした。</div>';return}
+  $('pads').innerHTML=list.map((c,i)=>`<div class="pad${playing===c.id?' on':''}" style="background:${COLORS[clips.indexOf(c)%COLORS.length]}" data-id="${esc(c.id)}">
+<button class="hit" data-a="play" title="${esc(c.text)}">${esc(c.label)}</button>
+<div class="meta">${esc(c.date)}・${esc(c.speed)}倍</div>
+<div class="tools"><button data-a="rename">名前</button><button data-a="dl">保存</button><button data-a="copy">文を戻す</button><button data-a="del">削除</button></div></div>`).join('');
+}
+
+function play(c){
+  stop();
+  const url=URL.createObjectURL(c.blob);
+  audio=new Audio(url);playing=c.id;render();
+  audio.onended=()=>{playing=null;URL.revokeObjectURL(url);render()};
+  audio.play().catch(()=>{playing=null;render();say('再生できませんでした。もう一度押してください。',true)});
+}
+function stop(){if(audio){audio.pause();audio=null}if(playing){playing=null;render()}}
+
+async function generate(){
+  const text=$('txt').value.trim(),key=$('key').value.trim(),voice=$('voice').value.trim();
+  if(!text)return say('読み上げる文章を入れてください。',true);
+  if(!key||!voice){$('setBox').open=true;return say('先に設定でAPIキーと声のIDを入れてください。',true)}
+  $('go').disabled=true;say('音声を作っています…');
+  try{
+    const r=await fetch('https://api.fish.audio/v1/tts',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key,'model':$('model').value},
+      body:JSON.stringify({text,reference_id:voice,format:'mp3',prosody:{speed:Number($('speed').value)}})});
+    if(!r.ok){
+      let m='';try{m=(await r.json()).message||''}catch(e){}
+      const why={401:'APIキーが正しくありません。',402:'API用の残高が足りません。設定のモデルを「無料」のものに変えるか、fish.audioでAPI残高を追加してください。',403:'このAPIキーでは使えない声かモデルです。'}[r.status]||'エラーが起きました（'+r.status+'）。';
+      throw new Error(why+(m?' '+m:''));
+    }
+    const blob=await r.blob();
+    const d=new Date();
+    const c={id:String(d.getTime()),text,label:text.slice(0,24)+(text.length>24?'…':''),speed:$('speed').value,
+      date:`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,blob};
+    clips.unshift(c);await tx('readwrite',s=>s.put(c));
+    say(db?'できました。パッドに追加しました。':'できました（この環境では保存できないため、ページを閉じると消えます）。');
+    play(c);
+  }catch(e){
+    say(e.message==='Failed to fetch'?'Fish Audioにつながりませんでした。ネット接続を確認してください。':e.message,true);
+  }finally{$('go').disabled=false}
+}
+
+$('go').addEventListener('click',generate);
+$('stop').addEventListener('click',stop);
+$('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();generate()}});
+$('q').addEventListener('input',render);
+$('pads').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const c=clips.find(x=>x.id===b.closest('.pad').dataset.id);if(!c)return;
+  const a=b.dataset.a;
+  if(a==='play'){playing===c.id?stop():play(c)}
+  if(a==='copy'){$('txt').value=c.text;cnt();$('txt').focus();window.scrollTo({top:0,behavior:'smooth'})}
+  if(a==='dl'){const u=URL.createObjectURL(c.blob);const l=document.createElement('a');l.href=u;l.download=(c.label.replace(/[\\/:*?"<>|…]/g,'')||'voice')+'.mp3';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+  if(a==='rename'){
+    const pad=b.closest('.pad'),hit=pad.querySelector('.hit');
+    const inp=document.createElement('input');inp.value=c.label;inp.style.cssText='width:100%;min-height:40px;font:inherit;font-weight:800;border-radius:8px;border:0;padding:0 8px;color:#141a2e';
+    hit.replaceWith(inp);inp.focus();inp.select();
+    const done=async()=>{c.label=inp.value.trim()||c.label;await tx('readwrite',s=>s.put(c));render()};
+    inp.addEventListener('keydown',ev=>{if(ev.key==='Enter')inp.blur();if(ev.key==='Escape'){inp.value=c.label;inp.blur()}});
+    inp.addEventListener('blur',done,{once:true});
+  }
+  if(a==='del'){
+    if(b.dataset.sure){clips=clips.filter(x=>x!==c);if(playing===c.id)stop();await tx('readwrite',s=>s.delete(c.id));render()}
+    else{b.dataset.sure='1';b.textContent='本当に？';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='削除'}},2500)}
+  }
+});
+
+openDB().then(async d=>{db=d;const all=await tx('readonly',s=>s.getAll());clips=(all||[]).sort((a,b)=>b.id-a.id);render()});
+render();
+}
+</script>
+</body>
+</html>
