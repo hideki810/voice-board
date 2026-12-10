@@ -144,6 +144,18 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 @media(max-width:600px){.pads{grid-template-columns:repeat(2,minmax(0,1fr))}.pad .tools button{padding:0 7px}}
 </style>
 <div class="pads" id="pads"></div>
+
+<style>
+.bk{margin-top:28px}
+.bk h2{font-size:22px;margin:0 0 6px}
+.bk p{margin:0;color:var(--sub);font-size:14px}
+.bk .stat{color:var(--ink);font-weight:700}
+</style>
+<section class="card bk"><h2>バックアップ</h2>
+<p>パッドの文章・音声・パターン・シーンを1つのファイルに書き出します。入れ直しや機種変更、パソコンとスマホの間の移動に使えます。APIキーはファイルに入りません。</p>
+<p class="stat" id="bkStat"></p>
+<div class="row"><button id="bkOut">バックアップを書き出す</button><label class="filebtn" for="bkIn">ファイルから復元</label><input id="bkIn" type="file" accept=".json,application/json" hidden></div>
+</section>
 </div>
 
 <style>
@@ -356,6 +368,50 @@ $('file').addEventListener('change',async e=>{
   }
   if(n)say(n+'件の音声ファイルをパッドに追加しました。');render();
 });
+
+// バックアップと復元
+const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(blob)});
+function unb64(str,type){const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:type||'audio/mpeg'})}
+function bkStat(){const raw=store.get('vb_lastbk',null);$('bkStat').textContent=raw?'前回のバックアップ：'+raw:'まだバックアップしていません。'}
+$('bkOut').addEventListener('click',async()=>{
+  if(!clips.length)return say('書き出すパッドがありません。',true);
+  $('bkOut').disabled=true;say('バックアップを作っています…');
+  try{
+    const items=[];for(const c of clips){const o={...c};delete o.blob;if(c.blob){o.audio=await b64(c.blob);o.type=c.blob.type||'audio/mpeg';o.fname=c.blob.name||''}items.push(o)}
+    const data={app:'voice-board',version:1,saved:new Date().toISOString(),settings:{voice:$('voice').value,model:$('model').value,speed:$('speed').value,theme:store.get('vb_theme','sand')},clips:items};
+    const d=new Date(),name=`voiceboard-backup-${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.json`;
+    const file=new File([JSON.stringify(data)],name,{type:'application/json'});
+    let shared=false;
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){
+      try{await navigator.share({files:[file],title:'ボイスボードのバックアップ'});shared=true}catch(e){if(e.name==='AbortError'){say('書き出しをやめました。');return}}
+    }
+    if(!shared){const u=URL.createObjectURL(file);const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    store.set('vb_lastbk',`${stamp(d)}（${clips.length}件）`);bkStat();
+    say(`${clips.length}件をバックアップしました（${(file.size/1024/1024).toFixed(1)}MB）。`+(shared?'共有メニューで「ファイルに保存」を選んだか確認してください。':'ダウンロードフォルダを確認してください。'));
+  }catch(e){say('バックアップを作れませんでした：'+e.message,true)}
+  finally{$('bkOut').disabled=false}
+});
+$('bkIn').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const data=JSON.parse(await f.text());
+    if(data.app!=='voice-board'||!Array.isArray(data.clips))throw new Error('ボイスボードのバックアップファイルではありません。');
+    let add=0,upd=0;
+    for(const o of data.clips){
+      if(!o||!o.id||typeof o.text!=='string')continue;
+      const c=norm({id:String(o.id),text:o.text,label:String(o.label||''),yomi:String(o.yomi||''),pattern:String(o.pattern||''),scene:String(o.scene||''),speed:String(o.speed||''),date:String(o.date||''),model:String(o.model||''),kind:o.kind==='file'?'file':undefined,blob:null});
+      if(o.audio){c.blob=unb64(o.audio,o.type);if(o.fname)try{c.blob=new File([c.blob],o.fname,{type:o.type})}catch(err){}}
+      const i=clips.findIndex(x=>x.id===c.id);if(i>=0){clips[i]=c;upd++}else{clips.push(c);add++}
+      await put(c);
+    }
+    const st=data.settings||{};
+    if(st.voice&&!$('voice').value){$('voice').value=st.voice;store.set('vb_voice',st.voice)}
+    if(st.theme)setTheme(st.theme);
+    clips.sort((a,b)=>b.id-a.id);render();
+    say(`復元しました：新しく${add}件、上書き${upd}件。APIキーは設定欄にもう一度貼り付けてください。`);
+  }catch(err){say('復元できませんでした：'+(err.message||'ファイルを読めません'),true)}
+});
+bkStat();
 
 async function genClip(c){c.blob=await tts(c.text);c.speed=$('speed').value;c.model=$('model').value;c.date=stamp(new Date());await put(c)}
 
