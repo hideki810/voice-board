@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ボイスボード</title>
-<meta name="theme-color" content="#141a2e">
+<meta name="theme-color" content="#14110d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ボイスボード">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 手元で気軽に鳴らす、楽しい自分用サンプラー
    IDEA: 音楽制作のサンプラー（パッドを叩くと声が鳴る）、索引付きのフレーズ帳
@@ -38,8 +38,8 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 </head>
 <body>
 <div class="wrap">
-<h1>ボイスボード</h1>
-<p class="sub">Fish Audioの声で文章を読み上げ。作った声はパッドに残るので、2回目からは無料で何度でも鳴らせます。</p>
+<div class="top"><h1>ボイスボード <span class="stamp">極秘</span></h1><button id="theme" class="themeb" aria-label="デザインを切り替え">デザイン：砂漠</button></div>
+<p class="sub"><span class="code">作戦用音声端末</span>Fish Audioの声で文章を読み上げ。作った声はパッドに残るので、2回目からは無料で何度でも鳴らせます。</p>
 
 <style>
 details.card{margin-bottom:16px}
@@ -166,10 +166,73 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 <div class="row"><button class="go" id="eSave">保存</button><button id="eCancel">やめる</button></div>
 </div></div>
 
+<style>
+/* テーマ：砂漠の諜報もの。砂色と焦げ茶の地、警告の赤、機密ファイルと作戦端末の質感 */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#14110d;--panel:#1f1a14;--ink:#ece2cc;--sub:#a8987a;--line:#3d3328;--accent:#c8312a;--sand:#c9a97a}
+body{font-family:"Zen Kaku Gothic New",system-ui,sans-serif;background:
+ radial-gradient(1200px 500px at 80% -10%,rgba(201,169,122,.16),transparent 70%),
+ radial-gradient(800px 400px at 0% 110%,rgba(200,49,42,.10),transparent 70%),
+ repeating-linear-gradient(0deg,rgba(201,169,122,.035) 0 1px,transparent 1px 32px),
+ repeating-linear-gradient(90deg,rgba(201,169,122,.035) 0 1px,transparent 1px 32px),#14110d}
+h1{font-weight:900;font-size:38px;letter-spacing:.04em;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.stamp{font-size:15px;color:var(--accent);border:3px double var(--accent);padding:2px 10px;border-radius:4px;transform:rotate(-8deg);letter-spacing:.3em;font-weight:900;opacity:.9}
+.sub .code{display:block;color:var(--sand);font-weight:700;letter-spacing:.2em;margin-bottom:2px}
+.card{background:linear-gradient(180deg,#221c15,#1b1611);border:1px solid var(--line);border-radius:6px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.card::before,.card::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--sand);opacity:.55;pointer-events:none}
+.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+button{border-radius:6px;background:#2a231b;border-color:var(--line)}
+label input,label select,.say textarea,.bh input,.bh select,.ov textarea{background:#120f0b!important;border-color:var(--line)!important;border-radius:6px!important}
+.go{background:var(--accent);border-color:var(--accent);letter-spacing:.06em}
+.go:hover{background:#d9433b}
+.filebtn{border-radius:6px;border-color:#5a4a37}
+.msg.err{color:#ff6b61}
+.bh h2,.sfx h2{letter-spacing:.12em;font-weight:900}
+.bh h2::before,.sfx h2::before{content:"";display:inline-block;width:10px;height:10px;background:var(--accent);margin-right:10px;vertical-align:2px;border-radius:50%;box-shadow:0 0 10px var(--accent)}
+.chip{border-radius:4px;background:#1a1510}
+.chip.on{background:var(--sand);color:#14110d;border-color:var(--sand)}
+.pad{background:linear-gradient(160deg,#2b241b,#1d1812);color:var(--ink);border:1px solid var(--line);border-radius:4px 10px 10px 10px;box-shadow:0 6px 18px rgba(0,0,0,.4);margin-top:10px}
+.pad::before{content:"";position:absolute;top:-10px;left:-1px;width:46%;height:11px;background:var(--c);border-radius:6px 6px 0 0;opacity:.9}
+.pad .hit:focus-visible{outline-color:var(--sand)}
+.pad .tags span{background:color-mix(in srgb,var(--c) 28%,transparent);color:var(--ink);border-radius:3px}
+.pad .meta{color:var(--sub);opacity:1}
+.pad .tools button{background:rgba(236,226,204,.07);color:var(--ink);border-radius:4px}
+.pad.raw{background-image:repeating-linear-gradient(135deg,rgba(201,169,122,.07) 0 8px,transparent 8px 16px),linear-gradient(160deg,#2b241b,#1d1812)}
+.pad.on{outline:2px solid var(--accent);box-shadow:0 0 0 4px rgba(200,49,42,.25),0 0 24px rgba(200,49,42,.45);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(200,49,42,.12),0 0 34px rgba(200,49,42,.6)}}
+.sfxg button{background:#251f17;color:var(--ink);border:1px solid var(--line);border-bottom:4px solid var(--c);border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.35);letter-spacing:.05em}
+.sfxg button:active,.sfxg button.on{box-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
+.empty{border-color:#4a3d2e;border-radius:6px}
+.ov{background:rgba(5,4,3,.7)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.themeb{font-size:14px;min-height:40px}
+/* 黒×赤：漆黒の地、鋭い赤、白い文字。スキャンラインと赤い光 */
+body.t-red{--bg:#0b0b0c;--panel:#151416;--ink:#f3f1f1;--sub:#9d9799;--line:#2f2a2c;--accent:#e0262b;--sand:#e0262b;background:
+ radial-gradient(900px 420px at 85% -10%,rgba(224,38,43,.22),transparent 70%),
+ radial-gradient(700px 380px at 0% 110%,rgba(224,38,43,.10),transparent 70%),
+ repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px),#0b0b0c}
+body.t-red h1{text-transform:none}
+body.t-red .stamp{color:#fff;background:var(--accent);border:0;transform:rotate(0);padding:4px 12px;border-radius:2px}
+body.t-red .sub .code{color:var(--accent)}
+body.t-red .card{background:linear-gradient(180deg,#171517,#0f0e0f);border-color:#2a2527;border-radius:2px;border-left:3px solid var(--accent)}
+body.t-red .card::before,body.t-red .card::after{border-color:var(--accent);opacity:.8}
+body.t-red button{background:#1b191a;border-color:#2f2a2c;border-radius:2px}
+body.t-red .go{background:var(--accent);border-color:var(--accent);box-shadow:0 0 18px rgba(224,38,43,.35)}
+body.t-red label input,body.t-red label select,body.t-red .say textarea,body.t-red .bh input,body.t-red .bh select,body.t-red .ov textarea{background:#080808!important;border-color:#2f2a2c!important;border-radius:2px!important}
+body.t-red .chip{background:#141213;border-radius:2px}
+body.t-red .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+body.t-red .pad{background:linear-gradient(160deg,#1c1a1b,#0e0d0e);border-color:#2a2527;border-radius:2px 6px 6px 6px}
+body.t-red .pad.raw{background-image:repeating-linear-gradient(135deg,rgba(224,38,43,.08) 0 8px,transparent 8px 16px),linear-gradient(160deg,#1c1a1b,#0e0d0e)}
+body.t-red .pad .tools button{background:rgba(255,255,255,.06);border-radius:2px}
+body.t-red .pad.on{outline-color:var(--accent);box-shadow:0 0 0 4px rgba(224,38,43,.3),0 0 30px rgba(224,38,43,.6)}
+body.t-red .sfxg button{background:#161415;border-color:#2a2527;border-radius:2px}
+body.t-red .filebtn{border-color:#4a2a2c;border-radius:2px}
+body.t-red .empty{border-color:#3a2a2c;border-radius:2px}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
-const COLORS=['#ff8a7a','#ffd45c','#7fe0b8','#8cc8ff','#c9a8ff','#ffb36b','#f7a8d0'];
+const PAL={sand:['#c9a97a','#8a9a5b','#c8312a','#6f8fa6','#b8742e','#d9c27a','#9c8f80'],red:['#e0262b','#f1efef','#8c1b1f','#6d6a6c','#ff5a52','#b9b4b6','#3d3a3c']};
+let COLORS=PAL.sand;
 const ROWS=[['あ','あいうえおぁぃぅぇぉゔ'],['か','かきくけこがぎぐげご'],['さ','さしすせそざじずぜぞ'],['た','たちつてとだぢづでどっ'],['な','なにぬねの'],['は','はひふへほばびぶべぼぱぴぷぺぽ'],['ま','まみむめも'],['や','やゆよゃゅょ'],['ら','らりるれろ'],['わ','わをんゎ']];
 const PRESETS=[
 ['はい。','はい','返事','共通'],['いいえ。','いいえ','返事','共通'],['わかりました。','わかりました','返事','共通'],
@@ -232,7 +295,7 @@ function render(){
   $('num').textContent=list.length+' / '+clips.length+'件';
   if(!clips.length){$('pads').innerHTML='<div class="empty">まだパッドはありません。上で文章を入れて「登録して生成」を押すか、「定番フレーズを追加」を押してください。</div>';return}
   if(!list.length){$('pads').innerHTML='<div class="empty">条件に合う文章がありません。</div>';return}
-  $('pads').innerHTML=list.map(c=>`<div class="pad${playing===c.id?' on':''}${c.blob?'':' raw'}" style="background-color:${scnColor(c.scene)}" data-id="${esc(c.id)}">
+  $('pads').innerHTML=list.map(c=>`<div class="pad${playing===c.id?' on':''}${c.blob?'':' raw'}" style="--c:${scnColor(c.scene)}" data-id="${esc(c.id)}">
 <button class="hit" data-a="play" title="${esc(c.text)}">${esc(c.label)}</button>
 <div class="tags">${c.pattern?`<span>${esc(c.pattern)}</span>`:''}${c.scene?`<span>${esc(c.scene)}</span>`:''}</div>
 <div class="meta">${c.kind==='file'?'ファイル・'+esc(c.date):c.blob?esc(c.date)+'・'+esc(c.speed)+'倍':'まだ音声なし（タップで生成）'}</div>
@@ -265,16 +328,20 @@ function actx(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;a
 function tone(f,t,d,type='sine',v=.3,f2){const a=actx(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);if(f2)o.frequency.exponentialRampToValueAtTime(f2,s+d);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(a.destination);o.start(s);o.stop(s+d+.05)}
 function noise(t,d,v=.3,ft='bandpass',ff=1500,q=1){const a=actx(),n=Math.ceil(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const src=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain(),s=a.currentTime+t;src.buffer=b;fl.type=ft;fl.frequency.value=ff;fl.Q.value=q;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);src.connect(fl).connect(g).connect(a.destination);src.start(s)}
 const SFX=[
-['ピンポン','#7fe0b8',()=>{tone(880,0,.3);tone(698,.25,.6)}],
-['ブブー','#ff8a7a',()=>{tone(140,0,.35,'square',.18);tone(140,.42,.55,'square',.18)}],
-['チャイム','#8cc8ff',()=>{[659,523,587,392,392,587,659,523].forEach((f,i)=>tone(f,i*.45,.9,'sine',.25))}],
-['拍手','#ffd45c',()=>{for(let i=0;i<70;i++)noise(Math.random()*2.2,.07,.35*Math.random()+.1,'bandpass',1200+Math.random()*1200,1.5)}],
-['ドラムロール','#c9a8ff',()=>{for(let i=0;i<40;i++)noise(i*.045,.06,.08+i*.006,'bandpass',300,.8);tone(60,1.85,.6,'sine',.6,40);noise(1.85,1.6,.35,'highpass',6000)}],
-['ジャジャーン','#ffb36b',()=>{for(const f of [262,330,392,523]){tone(f,0,.18,'sawtooth',.07);tone(f,.25,1.6,'sawtooth',.07)}}],
-['キラキラ','#f7a8d0',()=>{[1568,1760,2093,2349,2637,3136,2637,3136].forEach((f,i)=>tone(f,i*.07,.5,'sine',.12))}],
-['ズコー','#ff8a7a',()=>{tone(700,0,.9,'sawtooth',.12,90)}],
-['正解！','#7fe0b8',()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.4,'triangle',.25))}]];
-$('sfx').innerHTML=SFX.map((s,i)=>`<button data-i="${i}" style="background:${s[1]}">${s[0]}</button>`).join('');
+['ピンポン','#8a9a5b',()=>{tone(880,0,.3);tone(698,.25,.6)}],
+['ブブー','#c8312a',()=>{tone(140,0,.35,'square',.18);tone(140,.42,.55,'square',.18)}],
+['チャイム','#6f8fa6',()=>{[659,523,587,392,392,587,659,523].forEach((f,i)=>tone(f,i*.45,.9,'sine',.25))}],
+['拍手','#d9c27a',()=>{for(let i=0;i<70;i++)noise(Math.random()*2.2,.07,.35*Math.random()+.1,'bandpass',1200+Math.random()*1200,1.5)}],
+['ドラムロール','#b8742e',()=>{for(let i=0;i<40;i++)noise(i*.045,.06,.08+i*.006,'bandpass',300,.8);tone(60,1.85,.6,'sine',.6,40);noise(1.85,1.6,.35,'highpass',6000)}],
+['ジャジャーン','#c9a97a',()=>{for(const f of [262,330,392,523]){tone(f,0,.18,'sawtooth',.07);tone(f,.25,1.6,'sawtooth',.07)}}],
+['キラキラ','#d9c27a',()=>{[1568,1760,2093,2349,2637,3136,2637,3136].forEach((f,i)=>tone(f,i*.07,.5,'sine',.12))}],
+['ズコー','#c8312a',()=>{tone(700,0,.9,'sawtooth',.12,90)}],
+['正解！','#8a9a5b',()=>{[523,659,784,1047].forEach((f,i)=>tone(f,i*.1,.4,'triangle',.25))}]];
+const SFXR=['#e0262b','#8c1b1f','#b9b4b6','#f1efef','#ff5a52','#e0262b','#f1efef','#8c1b1f','#ff5a52'];
+function drawSfx(){$('sfx').innerHTML=SFX.map((s,i)=>`<button data-i="${i}" style="--c:${document.body.classList.contains('t-red')?SFXR[i]:s[1]}">${s[0]}</button>`).join('')}
+function setTheme(t){document.body.classList.toggle('t-red',t==='red');COLORS=PAL[t]||PAL.sand;$('theme').textContent='デザイン：'+(t==='red'?'黒×赤':'砂漠');document.querySelector('meta[name=theme-color]').content=t==='red'?'#0b0b0c':'#14110d';store.set('vb_theme',t);drawSfx();render()}
+$('theme').addEventListener('click',()=>setTheme(document.body.classList.contains('t-red')?'sand':'red'));
+setTheme(store.get('vb_theme','sand'));
 $('sfx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{SFX[b.dataset.i][2]();b.classList.add('on');setTimeout(()=>b.classList.remove('on'),150)}catch(err){say('効果音を鳴らせませんでした。',true)}});
 
 // 端末の音声ファイルをパッドに登録
