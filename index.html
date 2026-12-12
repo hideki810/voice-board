@@ -38,7 +38,7 @@ label input,label select{display:block;width:100%;margin-top:4px;min-height:44px
 </head>
 <body>
 <div class="wrap">
-<div class="top"><h1>ボイスボード <span class="stamp">極秘</span></h1><button id="theme" class="themeb" aria-label="デザインを切り替え">デザイン：砂漠</button></div>
+<div class="top"><h1>ボイスボード <span class="stamp">極秘</span> <span class="ver" id="verTop"></span></h1><button id="theme" class="themeb" aria-label="デザインを切り替え">デザイン：砂漠</button></div>
 <p class="sub"><span class="code">作戦用音声端末</span>Fish Audioの声で文章を読み上げ。作った声はパッドに残るので、2回目からは無料で何度でも鳴らせます。</p>
 
 <style>
@@ -157,6 +157,26 @@ summary{cursor:pointer;font-weight:800;min-height:28px}
 <p class="stat" id="bkStat"></p>
 <div class="row"><button id="bkOut">バックアップを書き出す</button><label class="filebtn" for="bkIn">ファイルから復元</label><input id="bkIn" type="file" accept=".json,application/json" hidden></div>
 </section>
+
+<style>
+.foot{margin-top:28px;text-align:center;color:var(--sub);font-size:13px}
+.foot summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px}
+.foot summary::-webkit-details-marker{display:none}
+.foot ul{text-align:left;max-width:520px;margin:12px auto 0;padding-left:1.2em;line-height:1.7}
+.foot b{color:var(--ink)}
+.ver{font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.05em}
+</style>
+<footer class="foot"><details><summary>ボイスボード&nbsp;<b id="verTxt"></b>&nbsp;・更新履歴</summary>
+<ul>
+<li><b>v1.7.0</b>（2026/12/12）話し方（イントネーション）の編集、編集モード、押しやすいパッド</li>
+<li><b>v1.6.0</b>（2026/12/10）バックアップと復元</li>
+<li><b>v1.5.0</b>（2026/12/10）デザイン「砂漠」「黒×赤」と切り替え</li>
+<li><b>v1.4.0</b>（2026/12/10）効果音ボタン、スマホの音声ファイルを追加</li>
+<li><b>v1.3.0</b>（2026/12/10）索引・パターン・シーン、定番フレーズ、まとめて生成</li>
+<li><b>v1.2.0</b>（2026/12/10）スマホ対応（GitHub Pagesで公開）</li>
+<li><b>v1.1.0</b>（2026/12/10）無料モデルに対応</li>
+<li><b>v1.0.0</b>（2026/12/10）最初の版</li>
+</ul></details></footer>
 </div>
 
 <style>
@@ -281,6 +301,8 @@ body.editmode .pad{outline:2px dashed color-mix(in srgb,var(--accent) 70%,transp
 <script>
 {
 const $=id=>document.getElementById(id);
+const VERSION='v1.7.0';
+$('verTop').textContent=VERSION;$('verTxt').textContent=VERSION;
 const PAL={sand:['#c9a97a','#8a9a5b','#c8312a','#6f8fa6','#b8742e','#d9c27a','#9c8f80'],red:['#e0262b','#f1efef','#8c1b1f','#6d6a6c','#ff5a52','#b9b4b6','#3d3a3c']};
 let COLORS=PAL.sand;
 const ROWS=[['あ','あいうえおぁぃぅぇぉゔ'],['か','かきくけこがぎぐげご'],['さ','さしすせそざじずぜぞ'],['た','たちつてとだぢづでどっ'],['な','なにぬねの'],['は','はひふへほばびぶべぼぱぴぷぺぽ'],['ま','まみむめも'],['や','やゆよゃゅょ'],['ら','らりるれろ'],['わ','わをんゎ']];
